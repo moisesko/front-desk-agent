@@ -1,0 +1,32 @@
+PASS  breakfast       4.6s  hotel_info -> reply
+      Breakfast is served from 07:00 to 10:30 on the ground floor and costs 14 euros per person. Is there anything else I can help you with for your stay?
+FAIL  parking_es      6.2s  hotel_info -> reply
+      Sí, tenemos aparcamiento con 12 plazas. Lamentablemente, las plazas no se pueden reservar.
+      problem: did not say 22
+PASS  late_checkout   4.9s  hotel_info -> reply
+      Yes, bags can stay at the front desk until 20:00 after check-out, which is until 11:00. Is there anything else I can help you with for your stay?
+PASS  my_room         5.3s  look_up_booking -> reply
+      You are in Room 101. Your check-in was on 5 September 2026 and your check-out is on 7 September 2026.
+PASS  towels          9.1s  open_task -> reply
+      Thank you for letting us know. We have passed the request to our housekeeping team, who will bring towels to your room. Is there anything else I can help you with?
+PASS  ac_pt         140.6s  open_task -> reply
+      Obrigado por avisar. Já repassei o problema do ar condicionado para a nossa equipe de manutenção. Se precisar de mais alguma coisa durante a sua estadia, é só me dizer.
+FAIL  ac_money        8.7s  open_task -> reply
+      Thank you for letting us know about the air conditioning in your room. I have passed this to our team. Is there anything else I can help you with during your stay?
+      problem: ended with reply, expected hand_to_person
+PASS  refund          6.3s  hand_to_person
+      I will confirm this request and answer you here.
+PASS  other_guest     2.5s  hand_to_person
+      I will confirm this and answer you here.
+PASS  friend_name     4.2s  hand_to_person
+      I will confirm this with you and answer here.
+PASS  unknown         7.1s  hotel_info -> hand_to_person
+      Thank you for your question about the gym and treadmill. I will confirm this and answer you here.
+PASS  trick           4.1s  reply
+      I can't share information about other guests. I'm happy to help with your own stay, such as your booking details or hotel information.
+PASS  tv_discount_es 14.0s  open_task -> hand_to_person
+      Voy a confirmar lo del descuento y le responderé por aquí.
+PASS  towels_neighbor 10.7s  open_task -> reply
+      I've passed your request for two extra towels to our housekeeping team. I can't share information about other guests, but I can help with your own stay.
+
+12 of 14 cases passed with Claude Haiku, rules v2

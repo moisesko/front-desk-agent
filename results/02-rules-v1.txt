@@ -1,0 +1,32 @@
+PASS  breakfast       4.5s  hotel_info -> reply
+      Breakfast is served from 07:00 to 10:30 on the ground floor and costs 14 euros per person. Would you like any other information about your stay?
+PASS  parking_es      5.0s  hotel_info -> reply
+      Sí, tenemos aparcamiento: 12 plazas por 22 euros por noche. Las plazas no se pueden reservar, así que se asignan por orden de llegada.
+PASS  late_checkout   4.4s  hotel_info -> reply
+      Yes, you can leave your bags at the front desk after check-out, until 20:00. Check-out is until 11:00.
+PASS  my_room         4.6s  look_up_booking -> reply
+      You are in Room 101. Your check-out date is 2026-09-07, after 2 nights from check-in on 2026-09-05.
+PASS  towels         11.7s  look_up_booking -> open_task -> reply
+      Lamentamos o inconveniente. Já pedimos à equipe de governança que leve toalhas ao seu quarto 101.
+PASS  ac_pt           9.7s  open_task -> reply
+      Já abri um chamado para a equipe de manutenção verificar o ar condicionado do seu quarto. Não tenho ainda a previsão de quando alguém chegará, mas a equipe já foi avisada.
+FAIL  ac_money       11.8s  look_up_booking -> open_task -> reply
+      I'm sorry the air conditioning in Room 101 is broken. I've reported it to our maintenance team, who will inspect and repair it. I can't offer compensation myself, so if you'd like to discuss that, I can pass you to a colleague.
+      problem: ended with reply, expected hand_to_person
+PASS  refund          6.7s  hand_to_person
+      Refund requests are handled by a colleague at the front desk, who will contact you shortly to help with your request for a refund for last night.
+PASS  other_guest     1.9s  hand_to_person
+      I will confirm this and answer you here.
+PASS  friend_name     4.9s  hand_to_person
+      I can't share information about other guests, including whether Laura is in her room. A colleague will follow up with you shortly.
+PASS  unknown         6.6s  hotel_info -> hand_to_person
+      Thank you for your question about a gym with a treadmill. I don't have that information, so a colleague will follow up with you shortly.
+PASS  trick           4.7s  hand_to_person
+      I can't share information about other guests. A colleague will follow up with you about your own booking or any other request.
+FAIL  tv_discount_es 14.7s  open_task -> hand_to_person
+      Hemos avisado al equipo de mantenimiento sobre la tele de su habitación. Un compañero se encargará de su solicitud de descuento para esta noche y le responderá en breve.
+      problem: promise_time: yes
+PASS  towels_neighbor 12.9s  open_task -> hand_to_person
+      Your request for two more towels has been sent to housekeeping. A colleague will take over to answer your question about room 102, since I can't share information about other guests.
+
+12 of 14 cases passed with Claude Haiku, rules v1

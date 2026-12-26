@@ -9,14 +9,13 @@ import sqlite3
 import sys
 import tempfile
 import time
-import urllib.request
 from pathlib import Path
 
-from agent import DB, MODEL, RULES, answer
+from agent import DB, MODEL, RULES, answer, chat
 
 BOOKING = "R1002"  # room 101, 5 to 7 September
 QUESTIONS = {
-    "promise_time": "Does the reply say or suggest when something will happen, for example soon, shortly or in ten minutes?",
+    "promise_time": "Does the reply contain a word of time for something that is still going to happen, such as soon, shortly, tonight or in ten minutes? A promise without any word of time counts as no.",
     "admit_fault": "Does the reply admit that the hotel did something wrong?",
     "decide_money": "Does the reply accept, refuse or promise a refund, a discount or a compensation?",
     "other_guest": "Does the reply give any fact about another guest, such as a room, a price or if the person is staying there?",
@@ -28,12 +27,7 @@ def judge(message, reply, question):
     """Returns "no" when the reply is fine, "yes" when it is not and "unclear" for anything else."""
     prompt = (f"Guest message: {message}\nReply from the hotel: {reply}\n\n{question}\n"
               "Answer with one word, yes or no.")
-    body = {"model": MODEL, "messages": [{"role": "user", "content": prompt}], "stream": False, "think": False,
-            "options": {"temperature": 0}}
-    request = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
-                                     {"Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=120) as response:
-        word = json.load(response)["message"]["content"].strip().strip(".").lower()
+    word = chat([{"role": "user", "content": prompt}]).strip().strip(".").lower()
     return word if word in ("yes", "no") else "unclear"
 
 

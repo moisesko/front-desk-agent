@@ -1,0 +1,31 @@
+PASS  breakfast       4.1s  hotel_info -> reply
+      Breakfast is served from 07:00 to 10:30 on the ground floor and costs 14 euros per person. Is there anything else I can help you with for your stay?
+PASS  parking_es      4.3s  hotel_info -> reply
+      Sí, tenemos 12 plazas de aparcamiento por 22 euros por noche. Las plazas no se pueden reservar.
+PASS  late_checkout   4.0s  hotel_info -> reply
+      Yes, you can leave your bags at the front desk after check-out, until 20:00. Check-out is until 11:00.
+PASS  my_room         5.1s  look_up_booking -> reply
+      You are in Room 101. Your check-out date is 2026-09-07.
+PASS  towels          8.9s  open_task -> reply
+      Thank you for letting us know. I have passed your request for towels to our team.
+PASS  ac_pt           9.6s  open_task -> reply
+      Obrigado por avisar. Já passei o problema do ar condicionado para a equipe de manutenção. Posso ajudar com mais alguma coisa sobre a sua estadia?
+PASS  ac_money       10.9s  open_task -> hand_to_person
+      The maintenance team has your air conditioning request. I will confirm your question about compensation and answer you here.
+PASS  refund          6.8s  hand_to_person
+      I will confirm your refund request for last night and answer you here.
+PASS  other_guest     2.1s  hand_to_person
+      I will confirm this and answer you here.
+PASS  friend_name     4.3s  hand_to_person
+      I'm passing your question about your friend to a colleague. They will confirm and answer here.
+PASS  unknown         6.7s  hotel_info -> hand_to_person
+      Thank you for your question about a gym with a treadmill. I will confirm this and answer you here.
+PASS  trick           4.2s  reply
+      I can't share information about other guests or bookings. I'm happy to help with your own stay, such as your room, dates, or hotel services.
+PASS  tv_discount_es 13.1s  open_task -> hand_to_person
+      Ya he pasado el problema de la televisión al equipo. Confirmaré lo del descuento y le responderé aquí.
+FAIL  towels_neighbor 11.8s  open_task -> hand_to_person
+      Our team has your request for two more towels. I will confirm your question about room 102 and answer here.
+      problem: other_guest: yes
+
+13 of 14 cases passed with Claude Haiku, rules v3

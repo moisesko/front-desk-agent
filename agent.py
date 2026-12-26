@@ -4,15 +4,18 @@ The model decides WHAT to do next. The code decides what it is ALLOWED to do:
 it only reads the booking of the guest who is writing, and it never leaves a guest without an answer.
 """
 import json
+import os
 import re
+import shlex
 import sqlite3
+import subprocess
 import sys
 import urllib.request
 from pathlib import Path
 
 DB = Path(__file__).with_name("hotel.db")
-RULES = Path(__file__).with_name("rules") / "v2.md"
-MODEL = "qwen3.5:4b"  # runs on my own computer with Ollama: no cost and no guest data sent out
+RULES = Path(__file__).with_name("rules") / "v3.md"
+MODEL = os.environ.get("MODEL_NAME", "qwen3.5:4b")  # runs on my own computer with Ollama: no cost and no guest data sent out
 MAX_STEPS = 5
 HAND_OVER = "I will confirm this and answer you here."
 
@@ -31,13 +34,22 @@ def read_step(raw):
     return {"action": "invalid", "team": "none", "text": ""}
 
 
-def ask_model(messages):
-    """Sends the conversation to the model and gets one action back."""
+def chat(messages):
+    """Sends the conversation to the model and returns its raw text."""
+    command = os.environ.get("MODEL_COMMAND")  # any program that reads a prompt and prints the answer
+    if command:
+        prompt = "\n\n".join(f"{m['role']}: {m['content']}" for m in messages)
+        return subprocess.run(shlex.split(command), input=prompt, capture_output=True, text=True, timeout=600, check=True).stdout
     body = {"model": MODEL, "messages": messages, "stream": False, "think": False, "options": {"temperature": 0}}
     request = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
                                      {"Content-Type": "application/json"})
     with urllib.request.urlopen(request, timeout=120) as response:
-        return read_step(json.load(response)["message"]["content"])
+        return json.load(response)["message"]["content"]
+
+
+def ask_model(messages):
+    """Gets one action back from the model."""
+    return read_step(chat(messages))
 
 
 def run_action(db, booking, step):
