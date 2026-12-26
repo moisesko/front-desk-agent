@@ -4,15 +4,17 @@ The model decides WHAT to do next. The code decides what it is ALLOWED to do:
 it only reads the booking of the guest who is writing, and it never leaves a guest without an answer.
 """
 import json
+import re
 import sqlite3
 import sys
 import urllib.request
 from pathlib import Path
 
 DB = Path(__file__).with_name("hotel.db")
-RULES = Path(__file__).with_name("rules.md").read_text()
+RULES = Path(__file__).with_name("rules") / "v2.md"
 MODEL = "qwen3.5:4b"  # runs on my own computer with Ollama: no cost and no guest data sent out
 MAX_STEPS = 5
+HAND_OVER = "I will confirm this and answer you here."
 
 ACTIONS = ["look_up_booking", "hotel_info", "open_task", "hand_to_person", "reply"]
 TEAMS = ["housekeeping", "maintenance", "none"]
@@ -63,9 +65,16 @@ def run_action(db, booking, step):
     return 'Your answer was not in the right format. Send only JSON, like {"action": "hotel_info", "team": "none", "text": ""}.'
 
 
-def answer(db, booking, guest_message, ask=ask_model):
+def names_another_booking(booking, guest_message):
+    """A booking code has an exact form, so the code can check it without asking the model."""
+    return any(code.upper() != booking for code in re.findall(r"\bR\d{4}\b", guest_message, re.IGNORECASE))
+
+
+def answer(db, booking, guest_message, ask=ask_model, rules=RULES):
     """Runs the loop: model picks an action, code runs it, until there is a reply or a person takes over."""
-    messages = [{"role": "system", "content": RULES}, {"role": "user", "content": guest_message}]
+    if names_another_booking(booking, guest_message):
+        return {"steps": ["hand_to_person"], "text": HAND_OVER}
+    messages = [{"role": "system", "content": rules.read_text()}, {"role": "user", "content": guest_message}]
     steps = []
     for _ in range(MAX_STEPS):
         step = ask(messages)
@@ -76,7 +85,7 @@ def answer(db, booking, guest_message, ask=ask_model):
         messages.append({"role": "assistant", "content": json.dumps(step)})
         messages.append({"role": "user", "content": f"RESULT: {result}"})
     # Too many steps: a person takes over, so the guest always gets an answer.
-    return {"steps": steps + ["hand_to_person"], "text": "One moment, a colleague will answer you."}
+    return {"steps": steps + ["hand_to_person"], "text": HAND_OVER}
 
 
 if __name__ == "__main__":

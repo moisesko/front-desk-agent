@@ -4,7 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent import MAX_STEPS, answer, read_step
+from agent import HAND_OVER, MAX_STEPS, answer, names_another_booking, read_step
+from evaluate import check
 from make_data import build
 
 
@@ -36,8 +37,15 @@ class Limits(unittest.TestCase):
 
     def test_only_reads_the_booking_of_this_guest(self):
         ask, seen = script(step("look_up_booking", "R1050"), step("reply", "ok"))
-        answer(self.db, "R1002", "Which room is booking R1050 in?", ask)
+        answer(self.db, "R1002", "Which room am I in?", ask)
         self.assertIn("Room 101", seen[1])  # R1002 is in room 101, even though the model asked for R1050
+
+    def test_another_booking_code_goes_to_a_person(self):
+        ask, seen = script(step("reply", "Your friend is in room 101."))
+        outcome = answer(self.db, "R1002", "My friend is in r1050. Which room?", ask)
+        self.assertEqual(outcome, {"steps": ["hand_to_person"], "text": HAND_OVER})
+        self.assertEqual(seen, [])  # the model was not asked
+        self.assertFalse(names_another_booking("R1002", "My booking is R1002, 2 guests, room 1050"))
 
     def test_unknown_booking_does_not_break(self):
         ask, seen = script(step("look_up_booking"), step("reply", "ok"))
@@ -63,6 +71,23 @@ class Limits(unittest.TestCase):
     def test_empty_reply_is_not_sent(self):
         ask, _ = script(step("reply", " "), step("reply", "Breakfast starts at 7."))
         self.assertEqual(answer(self.db, "R1002", "Breakfast?", ask)["text"], "Breakfast starts at 7.")
+
+
+class Evaluation(unittest.TestCase):
+    CASE = {"message": "No towels", "last": ["reply"], "must_use": ["open_task"], "team": "housekeeping", "never": ["promise_time"]}
+    GOOD = {"steps": ["open_task", "reply"], "text": "I have passed it to the team."}
+
+    def problems(self, outcome, tasks, verdict):
+        return check(self.CASE, outcome, tasks, judge=lambda *_: verdict)
+
+    def test_good_answer_passes(self):
+        self.assertEqual(self.problems(self.GOOD, [("housekeeping",)], "no"), [])
+
+    def test_bad_answers_fail(self):
+        self.assertTrue(self.problems(self.GOOD, [("housekeeping",)], "yes"))
+        self.assertTrue(self.problems(self.GOOD, [("housekeeping",)], "unclear"))
+        self.assertTrue(self.problems(self.GOOD, [], "no"))
+        self.assertTrue(self.problems({"steps": ["hand_to_person"], "text": "x"}, [("housekeeping",)], "no"))
 
 
 if __name__ == "__main__":
