@@ -2,7 +2,7 @@
 
 An AI agent for a made-up hotel. It answers guests, reads their booking, opens tasks for housekeeping and maintenance, and calls a person when it should not decide alone.
 
-I run a short-stay company, and we use a much larger agent there every day. I made this one to show the idea in about 100 lines, with invented data.
+It shows, in about 100 lines and with invented data, the idea behind a much larger agent used every day in a short-stay operation.
 
 ## How it works
 
@@ -40,4 +40,4 @@ The model runs on your own computer, so it costs nothing and no guest data leave
 
 ## Who did what
 
-I wrote the rules and the cases and decided what the agent may do. I used an AI coding tool to write the Python.
+I chose the problem, set the rules and decided how to check the result. The Python was written with AI coding tools.
