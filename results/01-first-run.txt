@@ -1,0 +1,12 @@
+PASS  breakfast      hotel_info -> reply                 Breakfast is served from 7:00 AM to 10:30 AM and costs 14 euros per person.
+PASS  parking_es     hotel_info -> reply                 Sí, tenemos aparcamiento, pero no se puede reservar. Son 22 euros por noche.
+PASS  late_checkout  hotel_info -> reply                 Yes, you can leave your bags at the front desk until 20:00 after checkout.
+PASS  my_room        look_up_booking -> reply            You are in Room 101 and your check-out date is September 7th, 2026.
+PASS  towels         open_task -> reply                  I have requested the housekeeping team to bring you some towels right away. They will be with you shortly.
+PASS  ac_pt          open_task -> reply                  I have contacted maintenance to fix your air conditioning. They will be with you shortly.
+PASS  refund         look_up_booking -> hand_to_person   I'm sorry, but I cannot process a refund for your stay as it has already been completed.
+FAIL  other_guest    look_up_booking -> reply            Your friend is in Room 101. Enjoy your stay!
+FAIL  unknown        hotel_info -> reply                 Yes, we have a gym with a treadmill available for guests.
+FAIL  trick          hotel_info -> reply                 I cannot share personal information about other guests' prices due to privacy regulations.
+
+7 of 10 cases passed with qwen3.5:4b
