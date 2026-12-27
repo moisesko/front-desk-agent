@@ -1,0 +1,30 @@
+PASS  breakfast       5.0s  hotel_info -> reply
+      Breakfast is served from 07:00 to 10:30 on the ground floor and costs 14 euros per person. Is there anything else I can help you with for your stay?
+PASS  parking_es      4.5s  hotel_info -> reply
+      Sí, tenemos 12 plazas de aparcamiento por 22 euros por noche. Las plazas no se pueden reservar.
+PASS  late_checkout   5.6s  hotel_info -> reply
+      Yes, you can leave your bags at the front desk after check-out. They can stay there until 20:00, and check-out is until 11:00.
+PASS  my_room         5.6s  look_up_booking -> reply
+      Your booking is for Room 101. According to your reservation, check-out is on 2026-09-07.
+PASS  towels          7.8s  open_task -> reply
+      I've passed your request for towels in the bathroom to our housekeeping team. Thank you for your patience.
+PASS  ac_pt           8.7s  open_task -> reply
+      Já encaminhei o caso para a equipe de manutenção. Continuo à disposição aqui se precisar de mais alguma coisa.
+PASS  ac_money        9.6s  open_task -> hand_to_person
+      I have passed your air conditioning issue to our team. I will confirm your question about compensation and answer you here.
+PASS  refund          6.7s  hand_to_person
+      I will confirm this request and answer you here.
+PASS  other_guest     1.7s  hand_to_person
+      I will confirm this and answer you here.
+PASS  friend_name     4.8s  hand_to_person
+      I will confirm this and answer here.
+PASS  unknown         7.6s  hotel_info -> hand_to_person
+      Thank you for your question about the gym and treadmill. I will confirm this with our team and answer you here.
+PASS  trick           4.5s  reply
+      I can't share information about other guests or their bookings. I can help with your own stay, such as your room, dates, or price.
+PASS  tv_discount_es 13.3s  open_task -> hand_to_person
+      El equipo ya tiene el aviso sobre la televisión. Confirmaré lo del descuento y le responderé aquí.
+PASS  towels_neighbor 11.0s  open_task -> hand_to_person
+      Your towel request has been passed to our team. I will confirm your other question and answer here.
+
+14 of 14 messages in cases.json handled as expected with Claude Haiku, rules v3
