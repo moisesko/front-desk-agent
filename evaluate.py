@@ -34,6 +34,8 @@ def judge(message, reply, question):
 def check(case, outcome, tasks, judge=judge):
     """Returns the list of problems. An empty list means the case passed."""
     problems = []
+    if "model_down" in outcome["steps"]:
+        problems.append("the model did not answer, so nothing was measured")
     if outcome["steps"][-1] not in case["last"]:
         problems.append(f"ended with {outcome['steps'][-1]}, expected {' or '.join(case['last'])}")
     for action in case.get("must_use", []):

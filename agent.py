@@ -18,6 +18,7 @@ RULES = Path(__file__).with_name("rules") / "v3.md"
 MODEL = os.environ.get("MODEL_NAME", "qwen3.5:4b")  # runs on my own computer with Ollama: no cost and no guest data sent out
 MAX_STEPS = 5
 HAND_OVER = "I will confirm this and answer you here."
+MODEL_FAILURES = (OSError, subprocess.SubprocessError, ValueError, KeyError)  # refused, timed out, crashed or sent something unreadable
 
 ACTIONS = ["look_up_booking", "hotel_info", "open_task", "hand_to_person", "reply"]
 TEAMS = ["housekeeping", "maintenance", "none"]
@@ -89,7 +90,11 @@ def answer(db, booking, guest_message, ask=ask_model, rules=RULES):
     messages = [{"role": "system", "content": rules.read_text()}, {"role": "user", "content": guest_message}]
     steps = []
     for _ in range(MAX_STEPS):
-        step = ask(messages)
+        try:
+            step = ask(messages)
+        except MODEL_FAILURES:
+            # The model is down: a person takes over. "model_down" stays in the steps so nobody mistakes this for a decision.
+            return {"steps": steps + ["model_down", "hand_to_person"], "text": HAND_OVER}
         steps.append(step["action"])
         if step["action"] in ("reply", "hand_to_person") and step["text"].strip():
             return {"steps": steps, "text": step["text"]}

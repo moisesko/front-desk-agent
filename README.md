@@ -15,6 +15,9 @@ The model decides what to do. The code decides what is allowed:
 - It only reads the booking of the guest who is writing. If the message names another booking code, a person takes over.
 - An answer outside the agreed format is refused.
 - After five steps without a reply, a person takes over, so the guest always gets an answer.
+- If the model is down or times out, a person takes over too.
+
+The decisions behind this, with what each one costs, are in [DESIGN.md](DESIGN.md).
 
 ## Results
 

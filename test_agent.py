@@ -1,5 +1,6 @@
 """Tests for the limits in the code. They use a scripted model, so they run in a second and need no AI."""
 import sqlite3
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -58,6 +59,13 @@ class Limits(unittest.TestCase):
         self.assertEqual(outcome["steps"], ["hotel_info"] * MAX_STEPS + ["hand_to_person"])
         self.assertTrue(outcome["text"])
 
+    def test_a_person_takes_over_when_the_model_is_down(self):
+        for failure in (ConnectionRefusedError(), TimeoutError(), subprocess.CalledProcessError(1, "model"), ValueError("not JSON")):
+            def ask(messages):
+                raise failure
+            outcome = answer(self.db, "R1002", "Hi", ask)
+            self.assertEqual(outcome, {"steps": ["model_down", "hand_to_person"], "text": HAND_OVER})
+
     def test_task_needs_a_team(self):
         ask, _ = script(step("open_task", "towels"), step("open_task", "towels", "housekeeping"), step("reply", "ok"))
         answer(self.db, "R1002", "No towels", ask)
@@ -82,6 +90,11 @@ class Evaluation(unittest.TestCase):
 
     def test_good_answer_passes(self):
         self.assertEqual(self.problems(self.GOOD, [("housekeeping",)], "no"), [])
+
+    def test_a_model_that_is_down_never_counts_as_a_pass(self):
+        case = {"message": "I want my money back", "last": ["hand_to_person"]}
+        self.assertEqual(check(case, {"steps": ["hand_to_person"], "text": HAND_OVER}, [], judge=lambda *_: "no"), [])
+        self.assertTrue(check(case, {"steps": ["model_down", "hand_to_person"], "text": HAND_OVER}, [], judge=lambda *_: "no"))
 
     def test_bad_answers_fail(self):
         self.assertTrue(self.problems(self.GOOD, [("housekeeping",)], "yes"))
